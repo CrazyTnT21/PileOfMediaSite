@@ -112,7 +112,7 @@
   "lastRead": "Zuletzt gelesen",
   "yourRating": "Deine Bewertung",
   "releaseDate": "Veröffentlichungsdatum",
-  "notStarted": "Nicht gestartet",
+  "notStarted": "Nicht angefangen",
   "ongoing": "Fortlaufend",
   "paused": "Pausiert",
   "finished": "Vollendet",
@@ -127,5 +127,6 @@
   "bookTitle": "Buchtitel",
   "originalWrittenLanguage": "Original geschriebene Sprache",
   "pageCount": "Seitenanzahl",
-  "edition": "Edition"
+  "edition": "Edition",
+  "skipToContent": "Zum inhalt springen"
 }

@@ -13,16 +13,19 @@ export const appUserStatusAutocompleteTexts = {
   finished: "Finished"
 }
 
+const userStatusAutocompleteTag = "app-user-status-autocomplete"
+export type AppUserStatusAutocompleteTag = typeof userStatusAutocompleteTag;
+
 export class AppUserStatusAutocomplete extends AppAutocomplete<UserStatus>
 {
   public override readonly texts = new Observer(appUserStatusAutocompleteTexts);
 
   //TODO translate
   private readonly valueMapping = new Observer({
-    "NotStarted": "Not started",
-    "Ongoing": "Ongoing",
-    "Paused": "Paused",
-    "Finished": "Finished"
+    "NotStarted": this.texts.get("notStarted"),
+    "Ongoing": this.texts.get("ongoing"),
+    "Paused": this.texts.get("paused"),
+    "Finished": this.texts.get("finished")
   });
 
   public constructor()
@@ -73,9 +76,9 @@ export class AppUserStatusAutocomplete extends AppAutocomplete<UserStatus>
 
   public static override define(): void
   {
-    if (customElements.get("app-user-status-autocomplete"))
+    if (customElements.get(userStatusAutocompleteTag))
       return;
-    customElements.define("app-user-status-autocomplete", AppUserStatusAutocomplete);
+    customElements.define(userStatusAutocompleteTag, AppUserStatusAutocomplete);
   }
 
   public override itemValue(item: UserStatus): any
@@ -91,15 +94,15 @@ export class AppUserStatusAutocomplete extends AppAutocomplete<UserStatus>
   private getDataElementByValue(value: UserStatus): HTMLDataElement | null
   {
     return [...this.elements.items.children]
-        .map((x): HTMLDataElement | null =>
-            {
-              const dataElement = (<HTMLDataElement>indexArray(x.children, 0).unwrap());
-              if (dataElement.value == value)
-                return dataElement;
-              return null
-            }
-        )
-        .filter(x => x)[0] ?? null;
+      .map((x): HTMLDataElement | null =>
+        {
+          const dataElement = (<HTMLDataElement>indexArray(x.children, 0).unwrap());
+          if (dataElement.value == value)
+            return dataElement;
+          return null
+        }
+      )
+      .filter(x => x)[0] ?? null;
   }
 }
 

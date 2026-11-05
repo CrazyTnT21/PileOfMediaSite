@@ -14,7 +14,10 @@ import type {AppHeader, HeaderTag} from "../components/app-header/app-header";
 import type {AppSearchInput, SearchInputTag} from "../components/inputs/app-search-input/app-search-input";
 import type {AppEmailInput, EmailInputTag} from "../components/inputs/app-email-input/app-email-input";
 import type {AppPasswordInput, PasswordInputTag} from "../components/inputs/app-password-input/app-password-input";
-import {AppUserStatusAutocomplete} from "../components/autocompletes/app-user-status-autocomplete";
+import {
+  AppUserStatusAutocomplete,
+  AppUserStatusAutocompleteTag
+} from "../components/autocompletes/app-user-status-autocomplete";
 
 async function main(): Promise<void>
 {
@@ -87,7 +90,8 @@ export async function setHeaderTexts(elements: NodeListOf<AppHeader> | AppHeader
     required: translation.required,
     pleaseFillOutThisInput: translation.pleaseFillOutThisInput,
     inputMinValidation: translation.inputMinTextLengthValidation,
-    inputMaxValidation: translation.inputMaxTextLengthValidation
+    inputMaxValidation: translation.inputMaxTextLengthValidation,
+    skipToContent: translation.skipToContent
   });
 }
 
@@ -96,7 +100,7 @@ export async function setUserStatusAutocompleteTexts(elements: NodeListOf<AppUse
   if (elements.length == 0)
     return;
 
-  await customElements.whenDefined(genericValue<LanguageAutocompleteTag>("app-language-autocomplete"));
+  await customElements.whenDefined(genericValue<AppUserStatusAutocompleteTag>("app-user-status-autocomplete"));
   setFromObject(elements, {
     itemNotFound: null,
     itemAlreadySelected: null,

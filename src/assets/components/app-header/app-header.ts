@@ -53,6 +53,7 @@ export const appHeaderTexts = {
   comments: "Comments",
   logout: "Logout",
   login: "Log in",
+  skipToContent: "Skip to content",
   showingResults: templateString<IncludesString<["{count}", "{total}"]>>("Showing {count} of {total} results"),
   ...appSearchInputTexts
 };
@@ -140,6 +141,14 @@ export class AppHeader extends HTMLElement
       ["logout", this.elements.logoutText],
       ["login", this.elements.loginText],
     ]);
+    this.texts.addListener("skipToContent", (value) =>
+    {
+      const skip = this.querySelector("a");
+      if (skip != null)
+      {
+        skip.innerText = value;
+      }
+    })
     this.texts.addListener("settings", (value) => this.elements.settings.title = value);
     matchNestedTexts(this.texts, this.elements.searchInput.texts);
   }
@@ -176,6 +185,28 @@ export class AppHeader extends HTMLElement
 
     logoutButton.addEventListener("click", () => this.account = null);
     this.loadAccount();
+
+    const skipLink = document.createElement("a");
+    skipLink.slot = "skip-link"
+    skipLink.innerText = this.texts.get("skipToContent")
+    this.appendChild(skipLink);
+    const id = document.querySelector("main")?.id || document.querySelector("h1")?.id;
+
+    if (id)
+    {
+      skipLink.href = "#" + id;
+      return;
+    }
+    const element = document.querySelector("main") ?? document.querySelector("h1");
+    if (element != null)
+    {
+      const array = new Uint32Array(1);
+      crypto.getRandomValues(array);
+      const randomNumber = indexArray(array, 0).unwrap();
+      element.id = "main-" + randomNumber;
+      skipLink.href = "#main-" + randomNumber
+    }
+
   }
 
   private loadAccount(): void

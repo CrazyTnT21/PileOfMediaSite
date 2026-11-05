@@ -127,5 +127,6 @@
   "bookTitle": "Book title",
   "originalWrittenLanguage": "Original written language",
   "pageCount": "Page count",
-  "edition": "Edition"
+  "edition": "Edition",
+  "skipToContent": "Skip to content"
 }
