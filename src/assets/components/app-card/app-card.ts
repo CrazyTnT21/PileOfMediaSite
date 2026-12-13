@@ -2,10 +2,11 @@ import {applyStyleSheet, attach} from "../defaults";
 import html from "./app-card.html" with {type: "inline"}
 import css from "./app-card.css" with {type: "inline"}
 import {mapSelectors} from "../../dom";
-import {coverAltAttribute, hrefAttribute, srcsetAttribute, itemTitleAttribute, sizesAttribute} from "./attributes";
+import {coverAltAttribute, hrefAttribute, itemTitleAttribute, sizesAttribute, srcsetAttribute} from "./attributes";
 import {mapStringAttribute} from "../inputs/map-boolean-attribute";
 import {unsafeObjectKeys} from "../../unsafe-object-keys";
 import {last, parseImageElementSizes} from "../inputs/common";
+import {AttributeChangedLifecycle} from "../../element-lifecycle";
 
 type AttributeKey = keyof typeof AppCard["observedAttributesMap"];
 
@@ -15,7 +16,7 @@ export type AppCardElements = {
   titleSlot: HTMLSlotElement
 };
 
-export class AppCard extends HTMLElement
+export class AppCard extends HTMLElement implements AttributeChangedLifecycle<AttributeKey>
 {
   public override shadowRoot: ShadowRoot;
   private readonly elements: AppCardElements;
@@ -96,12 +97,7 @@ export class AppCard extends HTMLElement
     this.elements = mapSelectors<AppCardElements>(this.shadowRoot, AppCard.elementSelectors);
   }
 
-  /**
-   * Called when attributes are changed, added, removed, or replaced.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#responding_to_attribute_changes)
-   */
-  protected async attributeChangedCallback(name: AttributeKey, _oldValue: string | null, newValue: string | null): Promise<void>
+  public async attributeChangedCallback(name: AttributeKey, _oldValue: string | null, newValue: string | null): Promise<void>
   {
     const callback = AppCard.observedAttributesMap[name];
     callback(this, newValue);

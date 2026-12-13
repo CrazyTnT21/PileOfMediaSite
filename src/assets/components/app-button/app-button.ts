@@ -5,6 +5,7 @@ import css from "./app-button.css" with {type: "inline"};
 import {mapSelectors} from "../../dom";
 import {disabledAttribute, popovertargetAttribute, typeAttribute} from "./attributes";
 import {unsafeObjectKeys} from "../../unsafe-object-keys";
+import {ConnectedAndAttributesLifecycle} from "../../element-lifecycle";
 
 type AttributeKey = keyof typeof AppButton["observedAttributesMap"];
 
@@ -13,7 +14,7 @@ export type AppButtonElements = {
   slot: HTMLSlotElement
 };
 
-export class AppButton extends HTMLElement
+export class AppButton extends HTMLElement implements ConnectedAndAttributesLifecycle<AttributeKey>
 {
   private readonly elements: AppButtonElements;
   protected static readonly elementSelectors: { [key in keyof AppButton["elements"]]: string } = {
@@ -77,12 +78,8 @@ export class AppButton extends HTMLElement
     this.elements = mapSelectors<AppButtonElements>(this.shadowRoot, AppButton.elementSelectors);
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  protected connectedCallback(): void
+
+  public async connectedCallback(): Promise<void>
   {
     this.addEventListener("click", () =>
     {
@@ -104,12 +101,7 @@ export class AppButton extends HTMLElement
     );
   }
 
-  /**
-   * Called when attributes are changed, added, removed, or replaced.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#responding_to_attribute_changes)
-   */
-  protected async attributeChangedCallback(name: AttributeKey, _oldValue: string | null, newValue: string | null): Promise<void>
+  public async attributeChangedCallback(name: AttributeKey, _oldValue: string | null, newValue: string | null): Promise<void>
   {
     const callback = AppButton.observedAttributesMap[name];
     callback(this, newValue);

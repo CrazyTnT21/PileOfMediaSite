@@ -30,8 +30,8 @@ export class AppSearchInput extends AppInput
   //TODO: as conversion
   protected static override observedAttributesMap = {
     ...AppInput.observedAttributesMap,
-    "label": (element: AppInput, v: AttributeValue): void => labelAttribute(element as AppSearchInput, v),
-    "disabled": (element: AppInput, value: AttributeValue): void => disabledAttribute(element as AppSearchInput, value),
+    "label": (element: AppInput, v: AttributeValue): void => labelAttribute(element as unknown as AppSearchInput, v),
+    "disabled": (element: AppInput, value: AttributeValue): void => disabledAttribute(element as unknown as AppSearchInput, value),
   };
 
   public constructor()
@@ -46,12 +46,7 @@ export class AppSearchInput extends AppInput
     });
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  protected override async connectedCallback(): Promise<void>
+  public override async connectedCallback(): Promise<void>
   {
     await super.connectedCallback();
     const {searchButton, input} = this.elements;

@@ -20,12 +20,7 @@ export class AppPersonAutocomplete extends AppAutocomplete<Person>
     this.texts.addListener("person", (value) => this.label = value);
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  protected override async connectedCallback(): Promise<void>
+  public override async connectedCallback(): Promise<void>
   {
     this.label = this.label || this.texts.get("person");
     await super.connectedCallback();

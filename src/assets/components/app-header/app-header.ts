@@ -9,6 +9,7 @@ import {mapSelectors} from "../../dom";
 import {AppHeaderSearch} from "./app-header-search/app-header-search";
 import {Observer} from "../../observer";
 import {IncludesString, indexArray, matchNestedTexts, templateString} from "../inputs/common";
+import {ConnectedLifecycle} from "../../element-lifecycle";
 
 export type AppHeaderElements = {
   burger: HTMLDetailsElement,
@@ -61,7 +62,7 @@ export const appHeaderTexts = {
 const headerTag = "app-header" as const;
 export type HeaderTag = typeof headerTag;
 
-export class AppHeader extends HTMLElement
+export class AppHeader extends HTMLElement implements ConnectedLifecycle
 {
   public readonly texts = new Observer(appHeaderTexts);
 
@@ -153,12 +154,7 @@ export class AppHeader extends HTMLElement
     matchNestedTexts(this.texts, this.elements.searchInput.texts);
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  protected async connectedCallback(): Promise<void>
+  public async connectedCallback(): Promise<void>
   {
     const {burger, user, logoutButton, settings} = this.elements;
 

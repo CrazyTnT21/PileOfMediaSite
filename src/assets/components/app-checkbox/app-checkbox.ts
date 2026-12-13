@@ -3,9 +3,10 @@ import css from "./app-checkbox.css" with {type: "inline"};
 import {ValueSetEvent} from "../inputs/app-input/value-set-event";
 import {handleFieldset, setOrRemoveBooleanAttribute} from "../inputs/common";
 import {applyStyleSheet, attachDelegates} from "../defaults";
-import {labelAttribute, disabledAttribute} from "./attributes";
+import {disabledAttribute, labelAttribute} from "./attributes";
 import {mapSelectors} from "../../dom";
 import {unsafeObjectKeys} from "../../unsafe-object-keys";
+import {ConnectedAndAttributesLifecycle} from "../../element-lifecycle";
 
 type AttributeKey = keyof typeof AppCheckbox["observedAttributesMap"];
 export type AppCheckboxElements = {
@@ -14,7 +15,7 @@ export type AppCheckboxElements = {
   labelSlot: HTMLSlotElement
 };
 
-export class AppCheckbox extends HTMLElement
+export class AppCheckbox extends HTMLElement implements ConnectedAndAttributesLifecycle<AttributeKey>
 {
   private readonly elements: AppCheckboxElements;
   protected static readonly elementSelectors: { [key in keyof AppCheckbox["elements"]]: string } = {
@@ -92,12 +93,7 @@ export class AppCheckbox extends HTMLElement
     this.elements = mapSelectors<AppCheckboxElements>(this.shadowRoot, AppCheckbox.elementSelectors);
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  protected async connectedCallback(): Promise<void>
+  public async connectedCallback(): Promise<void>
   {
     this.label = this.label || "";
     this.disabled = this.getAttribute("disabled") == "";
@@ -105,17 +101,12 @@ export class AppCheckbox extends HTMLElement
     input.addEventListener("change", (e) => this.onCheckboxChange(e));
 
     handleFieldset(this,
-        (fieldSet) => this.parentFieldSet = fieldSet,
-        () => disabledAttribute(this, this.getAttribute("disabled"))
+      (fieldSet) => this.parentFieldSet = fieldSet,
+      () => disabledAttribute(this, this.getAttribute("disabled"))
     );
   }
 
-  /**
-   * Called when attributes are changed, added, removed, or replaced.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#responding_to_attribute_changes)
-   */
-  protected async attributeChangedCallback(name: AttributeKey, _oldValue: string | null, newValue: string | null): Promise<void>
+  public async attributeChangedCallback(name: AttributeKey, _oldValue: string | null, newValue: string | null): Promise<void>
   {
     const callback = AppCheckbox.observedAttributesMap[name];
     callback(this, newValue);

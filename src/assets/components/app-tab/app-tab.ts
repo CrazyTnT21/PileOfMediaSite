@@ -5,6 +5,7 @@ import {mapSelectors} from "../../dom";
 import {unsafeObjectKeys} from "../../unsafe-object-keys";
 import {indexArray} from "../inputs/common";
 import {logError} from "../../config";
+import {ConnectedLifecycle} from "../../element-lifecycle";
 
 export type AppTabElements = {
   container: HTMLDivElement,
@@ -26,7 +27,7 @@ export type AppTabElements = {
  * </app-tab>
  * ```
  */
-export class AppTab extends HTMLElement
+export class AppTab extends HTMLElement implements ConnectedLifecycle
 {
   private readonly internals: ElementInternals;
   public override shadowRoot: ShadowRoot;
@@ -53,12 +54,7 @@ export class AppTab extends HTMLElement
     this.elements = mapSelectors<AppTabElements>(this.shadowRoot, AppTab.elementSelectors);
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  protected async connectedCallback(): Promise<void>
+  public async connectedCallback(): Promise<void>
   {
     //TODO: support for removal and later addition
     const childMutationObserver = new MutationObserver(x =>

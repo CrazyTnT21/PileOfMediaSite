@@ -148,7 +148,7 @@ img {
 label {
   color: var(--image-input-label-color--);
   background: linear-gradient(180deg, transparent 0 0.04rem, var(--image-input-background-color--) 0.6rem 0.9rem, transparent 0.9rem 100%);
-  border-radius: 16px;
+  border-radius: 8px;
   font-size: 1.1rem;
   text-wrap: nowrap;
   margin-top: -1.2rem;

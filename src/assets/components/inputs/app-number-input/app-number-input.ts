@@ -1,24 +1,19 @@
 import {AppInput} from "../app-input/app-input";
 import css from "./app-number-input.css" with {type: "inline"};
 import {AttributeValue, setOrRemoveAttribute} from "../common";
-import {unsafeObjectKeys} from "../../../unsafe-object-keys";
+import {observedAttributes} from "../../../element-lifecycle";
 
 const numberInputTag = "app-number-input" as const;
 export type NumberInputTag = typeof numberInputTag;
 
-export class AppNumberInput extends AppInput
+const attributes = {
+  ...AppInput["observedAttributesMap"],
+  "min": minAttribute,
+  "max": maxAttribute,
+} as const; // TODO: No warning about overriding existing attributes
+
+export class AppNumberInput extends observedAttributes(AppInput, attributes)
 {
-  protected static override readonly observedAttributesMap = {
-    ...AppInput.observedAttributesMap,
-    "min": minAttribute,
-    "max": maxAttribute,
-  }
-
-  /**
-   * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#responding_to_attribute_changes)
-   */
-  public static override readonly observedAttributes = unsafeObjectKeys(AppNumberInput.observedAttributesMap);
-
   public constructor()
   {
     super();

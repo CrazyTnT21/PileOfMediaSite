@@ -1,15 +1,11 @@
 import {applyStyleSheet, attachDelegates} from "../../defaults";
-import {
-  handleFieldset, randomNumber, setOrDeleteState,
-  setOrRemoveBooleanAttribute,
-  templateString
-} from "../common";
+import {handleFieldset, randomNumber, setOrDeleteState, setOrRemoveBooleanAttribute, templateString} from "../common";
 import html from "./app-textarea.html" with {type: "inline"};
 import css from "./app-textarea.css" with {type: "inline"};
 import {mapSelectors} from "../../../dom";
 import {
-  labelAttribute,
   disabledAttribute,
+  labelAttribute,
   maxLengthAttribute,
   minlengthAttribute,
   placeholderAttribute,
@@ -23,6 +19,7 @@ import {mapBooleanAttribute, mapNumberAttribute, mapStringAttribute} from "../ma
 import {ErrorKey, ErrorResultCallback, setValidityMap} from "../../../validation";
 import {Err} from "../../../result/result";
 import {unsafeObjectKeys} from "../../../unsafe-object-keys";
+import {ConnectedAndAttributesLifecycle} from "../../../element-lifecycle";
 
 type AttributeKey = keyof typeof AppTextArea["observedAttributesMap"];
 export type AppTextAreaElements = {
@@ -42,7 +39,7 @@ export const appTextAreaTexts = {
 const textAreaTag = "app-textarea" as const;
 export type TextAreaTag = typeof textAreaTag;
 
-export class AppTextArea extends HTMLElement
+export class AppTextArea extends HTMLElement implements ConnectedAndAttributesLifecycle<AttributeKey>
 {
   public static readonly formAssociated = true;
   protected errors: Map<number, ErrorResultCallback> = new Map();
@@ -157,12 +154,7 @@ export class AppTextArea extends HTMLElement
     this.addEventListener(ValueSetEvent.type, (e) => this.onValueSet(e));
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  protected async connectedCallback(): Promise<void>
+  public async connectedCallback(): Promise<void>
   {
     this.label = this.label || "";
     const {labelSlot} = this.elements;
@@ -179,12 +171,7 @@ export class AppTextArea extends HTMLElement
     this.setupValidation();
   }
 
-  /**
-   * Called when attributes are changed, added, removed, or replaced.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#responding_to_attribute_changes)
-   */
-  protected async attributeChangedCallback(name: AttributeKey, _oldValue: string | null, newValue: string | null): Promise<void>
+  public async attributeChangedCallback(name: AttributeKey, _oldValue: string | null, newValue: string | null): Promise<void>
   {
     const callback = AppTextArea.observedAttributesMap[name];
     callback(this, newValue);

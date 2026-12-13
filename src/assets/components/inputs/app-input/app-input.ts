@@ -25,6 +25,7 @@ import {Observer} from "../../../observer";
 import {mapBooleanAttribute, mapNumberAttribute, mapStringAttribute} from "../map-boolean-attribute";
 import {Err} from "../../../result/result";
 import {ErrorKey, ErrorResultCallback, setValidityMap} from "../../../validation";
+import {ConnectedAndAttributesLifecycle, observedAttributes} from "../../../element-lifecycle";
 
 type AttributeKey = keyof typeof AppInput["observedAttributesMap"];
 
@@ -45,7 +46,16 @@ export const appInputTexts = {
 const inputTag = "app-input" as const;
 export type InputTag = typeof inputTag;
 
-export class AppInput extends HTMLElement
+const attributes = {
+  "label": labelAttribute,
+  "required": requiredAttribute,
+  "disabled": disabledAttribute,
+  "maxlength": maxLengthAttribute,
+  "minlength": minlengthAttribute,
+  "placeholder": placeholderAttribute,
+} as const;
+
+export class AppInput extends observedAttributes(HTMLElement, attributes) implements ConnectedAndAttributesLifecycle<AttributeKey>
 {
   protected readonly elements: AppInputElements;
   protected static readonly elementSelectors: { [key in keyof AppInput["elements"]]: string } = {
@@ -61,21 +71,7 @@ export class AppInput extends HTMLElement
   protected readonly internals: ElementInternals;
   public override shadowRoot: ShadowRoot;
 
-  protected static readonly observedAttributesMap = {
-    "label": labelAttribute,
-    "required": requiredAttribute,
-    "disabled": disabledAttribute,
-    "maxlength": maxLengthAttribute,
-    "minlength": minlengthAttribute,
-    "placeholder": placeholderAttribute,
-  }
-
   private interacted: boolean = false;
-
-  /**
-   * [MDN Reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#responding_to_attribute_changes)
-   */
-  public static readonly observedAttributes = Object.keys(AppInput.observedAttributesMap); //TODO: unsafeObjectKeys: inherited class incorrectly extends base class
 
   public get label(): string
   {
@@ -156,15 +152,10 @@ export class AppInput extends HTMLElement
     this.elements = mapSelectors<AppInputElements>(this.shadowRoot, AppInput.elementSelectors);
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  protected async connectedCallback(): Promise<void>
+  public async connectedCallback(): Promise<void>
   {
-    //TODO: (Should be in constructor) When in constructor: inherited class doesn't update text on change
     this.texts.addListener("required", (value) => this.elements.label.setAttribute("data-text-required", value));
+    //TODO: (Should be in constructor) When in constructor: inherited class doesn't update text on change
 
     this.label = this.label || "";
     this.disabled = this.getAttribute("disabled") == "";
@@ -185,12 +176,7 @@ export class AppInput extends HTMLElement
     this.updateValidity();
   }
 
-  /**
-   * Called when attributes are changed, added, removed, or replaced.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#responding_to_attribute_changes)
-   */
-  protected async attributeChangedCallback(name: AttributeKey, _oldValue: AttributeValue, newValue: AttributeValue): Promise<void>
+  public async attributeChangedCallback(name: AttributeKey, _oldValue: AttributeValue, newValue: AttributeValue): Promise<void>
   {
     if (!("observedAttributesMap" in this.constructor))
       return;

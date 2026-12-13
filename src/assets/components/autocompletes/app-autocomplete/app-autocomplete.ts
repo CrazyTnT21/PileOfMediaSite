@@ -13,6 +13,7 @@ import {mapBooleanAttribute} from "../../inputs/map-boolean-attribute";
 import {multiple} from "./attributes";
 import {Err, Ok} from "../../../result/result";
 import {ErrorResult} from "../../../validation";
+import {observedAttributes} from "../../../element-lifecycle";
 
 export type AppAutoCompleteElements = AppInputElements & { selected: HTMLUListElement, items: HTMLDataListElement };
 export const appAutocompleteTexts = {
@@ -25,7 +26,13 @@ type AttributeKey = keyof typeof AppAutocomplete["observedAttributesMap"];
 const autocompleteTag = "app-autocomplete" as const;
 export type AutocompleteTag = typeof autocompleteTag;
 
-export class AppAutocomplete<T = { value: any, label?: string }> extends AppInput
+//TODO: as conversion
+const observedAttributesMap = {
+  ...AppInput["observedAttributesMap"],
+  "multiple": (element: AppInput, v: AttributeValue): void => multiple(element as unknown as AppAutocomplete, v),
+} as const;
+
+export class AppAutocomplete<T = { value: any, label?: string }> extends observedAttributes(AppInput,observedAttributesMap)
 {
   private readonly itemsGenerator: AsyncGenerator<T[], T[], T[]>;
   private readonly cachedSearch: Map<string, T[]> = new Map();
@@ -38,12 +45,6 @@ export class AppAutocomplete<T = { value: any, label?: string }> extends AppInpu
     selected: "#selected",
     items: "#items"
   }
-  //TODO: as conversion
-  protected static override readonly observedAttributesMap = {
-    ...AppInput.observedAttributesMap,
-    "multiple": (element: AppInput, v: AttributeValue): void => multiple(element as AppAutocomplete, v),
-  };
-
   public override readonly texts = new Observer(appAutocompleteTexts);
 
   protected internalSearch: T[] = [];
@@ -99,12 +100,7 @@ export class AppAutocomplete<T = { value: any, label?: string }> extends AppInpu
     this.itemsGenerator = this.loadItems();
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  protected override async connectedCallback(): Promise<void>
+  public override async connectedCallback(): Promise<void>
   {
     await super.connectedCallback();
     const {input} = this.elements;
@@ -115,15 +111,10 @@ export class AppAutocomplete<T = { value: any, label?: string }> extends AppInpu
     input.addEventListener("focus", (e) => this.onInputFocus(e), {once: true})
   }
 
-  /**
-   * Called when attributes are changed, added, removed, or replaced.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#responding_to_attribute_changes)
-   */
-  protected override async attributeChangedCallback(name: AttributeKey, _oldValue: AttributeValue, newValue: AttributeValue): Promise<void>
+  public override async attributeChangedCallback(name: AttributeKey, _oldValue: AttributeValue, newValue: AttributeValue): Promise<void>
   {
-    //TODO as conversion
     return super.attributeChangedCallback(name as keyof typeof AppInput["observedAttributesMap"], _oldValue, newValue);
+    //TODO as conversion
   }
 
   public findValue(value: string): T | undefined

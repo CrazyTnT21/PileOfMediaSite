@@ -40,10 +40,11 @@ import {
 } from "./internals/app-image-input-scroll";
 import {collectValidationMessages, setupValidation} from "./internals/app-image-input-validation";
 import {imageInputTexts, setupTexts} from "./internals/app-image-input-texts";
+import {ConnectedAndAttributesLifecycle} from "../../element-lifecycle";
 
 export type ImageInputTag = typeof imageInputTag;
 
-export class AppImageInput extends HTMLElement
+export class AppImageInput extends HTMLElement implements ConnectedAndAttributesLifecycle<AttributeKey>
 {
   private readonly elements: AppImageInputElements;
 
@@ -164,12 +165,7 @@ export class AppImageInput extends HTMLElement
     setupTexts(this);
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  private async connectedCallback(): Promise<void>
+  public async connectedCallback(): Promise<void>
   {
     const {input, removeImage, images} = this.elements;
     input.addEventListener("change", (e) => this.onInputChange(e));
@@ -204,12 +200,7 @@ export class AppImageInput extends HTMLElement
     this.updateValidity();
   }
 
-  /**
-   * Called when attributes are changed, added, removed, or replaced.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#responding_to_attribute_changes)
-   */
-  private async attributeChangedCallback(name: AttributeKey, _oldValue: string | null, newValue: string | null): Promise<void>
+  public async attributeChangedCallback(name: AttributeKey, _oldValue: string | null, newValue: string | null): Promise<void>
   {
     const callback = AppImageInput.observedAttributesMap[name];
     callback(this, newValue);

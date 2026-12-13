@@ -2,8 +2,9 @@ import {attach, applyStyleSheet} from "../defaults";
 import html from "./app-table.html" with {type: "inline"};
 import css from "./app-table.css" with {type: "inline"};
 import {indexArray} from "../inputs/common";
+import {ConnectedLifecycle} from "../../element-lifecycle";
 
-export class AppTable<T> extends HTMLElement
+export class AppTable<T> extends HTMLElement implements ConnectedLifecycle
 {
   public override shadowRoot: ShadowRoot;
 
@@ -106,12 +107,7 @@ export class AppTable<T> extends HTMLElement
     this.render();
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  protected connectedCallback(): void
+  public async  connectedCallback(): Promise<void>
   {
     this.shadowRoot.querySelector("#next")!.addEventListener("click", () =>
         this.shadowRoot.dispatchEvent(this.#nextEvent));

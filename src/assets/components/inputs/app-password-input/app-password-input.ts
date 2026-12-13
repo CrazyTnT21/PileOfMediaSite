@@ -24,7 +24,7 @@ export class AppPasswordInput extends AppInput
   protected static override readonly observedAttributesMap = {
     ...AppInput.observedAttributesMap,
     "disabled": (element: AppInput, value: AttributeValue): void =>
-        disabledAttribute(element as AppPasswordInput, value),
+        disabledAttribute(element as unknown as AppPasswordInput, value),
   }
 
   public constructor()
@@ -34,12 +34,7 @@ export class AppPasswordInput extends AppInput
     this.elements.input.type = "password";
   }
 
-  /**
-   * Called each time the element is added to the document.
-   *
-   * [MDN reference](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#custom_element_lifecycle_callbacks)
-   */
-  protected override async connectedCallback(): Promise<void>
+  public override async connectedCallback(): Promise<void>
   {
     this.label = this.label || "Password";
     await super.connectedCallback();
